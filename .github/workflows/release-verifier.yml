@@ -1,0 +1,92 @@
+# Build the offline checker ksg-verify-v2 for three systems and (optionally) add it to an
+# existing release. Manual only (workflow_dispatch): no push or tag triggers.
+# Source: keysingate/keysingate-core at the same rev the controller depends on
+# (crates/ksg-capsule-reader/Cargo.toml), with the core's Cargo.lock (--locked).
+# publish=false (default): build and smoke-test only, files as run artifacts.
+# publish=true: upload ksg-verify-v2-* to the release `tag` and add their lines to its
+# SHA256SUMS; the existing lines (the controller's) are kept byte for byte.
+# The macOS and Windows binaries are NOT code-signed (same as the controller).
+name: release-verifier
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "existing release to add the checker to"
+        default: "bare-beta-2"
+        required: true
+      publish:
+        description: "upload to the release (false = build only)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+env:
+  CORE_GIT: https://github.com/keysingate/keysingate-core
+  CORE_REV: 9064b7421dc9d06c27f798fdfd6a82f00ff38a41
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -ex
+          cargo install --locked --git "$CORE_GIT" --rev "$CORE_REV" ksg-verify-v2 --root vroot
+          mkdir out
+          cp vroot/bin/ksg-verify-v2 out/ksg-verify-v2-linux-x86_64
+          chmod +x out/ksg-verify-v2-linux-x86_64
+          ./out/ksg-verify-v2-linux-x86_64 --export x --container y --class bare --keys z || test $? -ne 0
+      - uses: actions/upload-artifact@v4
+        with: { name: v-linux, path: out/* }
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          cargo install --locked --git $env:CORE_GIT --rev $env:CORE_REV ksg-verify-v2 --root vroot
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          mkdir out
+          Copy-Item vroot\bin\ksg-verify-v2.exe out\ksg-verify-v2-windows-x86_64.exe
+          & .\out\ksg-verify-v2-windows-x86_64.exe --export x --container y --class bare --keys z
+          if ($LASTEXITCODE -eq 0) { exit 1 } else { exit 0 }
+      - uses: actions/upload-artifact@v4
+        with: { name: v-windows, path: out/* }
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -ex
+          rustup target add x86_64-apple-darwin aarch64-apple-darwin
+          cargo install --locked --git "$CORE_GIT" --rev "$CORE_REV" ksg-verify-v2 --root varm --target aarch64-apple-darwin
+          cargo install --locked --git "$CORE_GIT" --rev "$CORE_REV" ksg-verify-v2 --root vx86 --target x86_64-apple-darwin
+          mkdir out
+          lipo -create -output out/ksg-verify-v2-macos-universal varm/bin/ksg-verify-v2 vx86/bin/ksg-verify-v2
+          chmod +x out/ksg-verify-v2-macos-universal
+          codesign --force --sign - out/ksg-verify-v2-macos-universal
+          codesign -vvv --deep --strict out/ksg-verify-v2-macos-universal
+          lipo -info out/ksg-verify-v2-macos-universal
+          ./out/ksg-verify-v2-macos-universal --export x --container y --class bare --keys z || test $? -ne 0
+      - uses: actions/upload-artifact@v4
+        with: { name: v-macos, path: out/* }
+  publish:
+    if: ${{ inputs.publish }}
+    needs: [linux, windows, macos]
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - run: |
+          set -ex
+          cd dist
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p SHA256SUMS -O SHA256SUMS.old
+          if grep -q 'ksg-verify-v2' SHA256SUMS.old; then echo "checker already in $TAG"; exit 1; fi
+          sha256sum ksg-verify-v2-linux-x86_64 ksg-verify-v2-macos-universal ksg-verify-v2-windows-x86_64.exe > new.sums
+          cat SHA256SUMS.old new.sums > SHA256SUMS
+          head -n "$(wc -l < SHA256SUMS.old)" SHA256SUMS | cmp - SHA256SUMS.old
+          cat SHA256SUMS
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" ksg-verify-v2-linux-x86_64 ksg-verify-v2-macos-universal ksg-verify-v2-windows-x86_64.exe
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" SHA256SUMS --clobber
