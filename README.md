@@ -37,18 +37,16 @@ Online: **https://capsule.keysingate.com** sends you a ready capsule and its key
 
 ## Download the controller (`ksg-capsule`) — pick your system
 
-All files are in the [`bare-beta-1` release](https://github.com/keysingate/keysingate-capsule/releases/tag/bare-beta-1); `SHA256SUMS` lists every file. Step by step for each system, and how to build it yourself: [docs/quickstart.md](docs/quickstart.md).
+All files are in the [`bare-beta-2` release](https://github.com/keysingate/keysingate-capsule/releases/tag/bare-beta-2); `SHA256SUMS` lists every file. Step by step for each system, and how to build it yourself: [docs/quickstart.md](docs/quickstart.md). To let an AI agent write into the capsule: [docs/agent.md](docs/agent.md).
 
 | Your system | File | Download |
 |---|---|---|
-| Linux x86_64 (glibc 2.34 or newer: Ubuntu 22.04+, Debian 12+) | `ksg-capsule-linux-x86_64` | [download](https://github.com/keysingate/keysingate-capsule/releases/download/bare-beta-1/ksg-capsule-linux-x86_64) |
-| macOS, Apple Silicon (M1 and newer) | `ksg-capsule-macos-arm64` | [download](https://github.com/keysingate/keysingate-capsule/releases/download/bare-beta-1/ksg-capsule-macos-arm64) |
-| macOS, Intel | `ksg-capsule-macos-x86_64` | [download](https://github.com/keysingate/keysingate-capsule/releases/download/bare-beta-1/ksg-capsule-macos-x86_64) |
-| macOS, either (both architectures in one file) | `ksg-capsule-macos-universal` | [download](https://github.com/keysingate/keysingate-capsule/releases/download/bare-beta-1/ksg-capsule-macos-universal) |
-| Windows 10/11, 64-bit | `ksg-capsule-windows-x86_64.exe` | [download](https://github.com/keysingate/keysingate-capsule/releases/download/bare-beta-1/ksg-capsule-windows-x86_64.exe) |
-| Checksums | `SHA256SUMS` | [download](https://github.com/keysingate/keysingate-capsule/releases/download/bare-beta-1/SHA256SUMS) |
+| Linux x86_64 (glibc 2.34 or newer: Ubuntu 22.04+, Debian 12+) | `ksg-capsule-linux-x86_64` | [download](https://github.com/keysingate/keysingate-capsule/releases/download/bare-beta-2/ksg-capsule-linux-x86_64) |
+| macOS (Apple Silicon or Intel, one file for both) | `ksg-capsule-macos-universal` | [download](https://github.com/keysingate/keysingate-capsule/releases/download/bare-beta-2/ksg-capsule-macos-universal) |
+| Windows 10/11, 64-bit | `ksg-capsule-windows-x86_64.exe` | [download](https://github.com/keysingate/keysingate-capsule/releases/download/bare-beta-2/ksg-capsule-windows-x86_64.exe) |
+| Checksums | `SHA256SUMS` | [download](https://github.com/keysingate/keysingate-capsule/releases/download/bare-beta-2/SHA256SUMS) |
 
-The macOS and Windows files are not code-signed: the system may warn on the first start; [docs/quickstart.md](docs/quickstart.md) says what to do. They were smoke-tested on GitHub-hosted Windows and Apple Silicon runners (the Intel Mac file was not run on an Intel Mac). ARM Linux and other systems: build from source (below).
+The macOS and Windows files are not code-signed: the system may warn on the first start; [docs/quickstart.md](docs/quickstart.md) says what to do. What was tested is in the next section. ARM Linux and other systems: build from source (below).
 
 ## Release bare-beta-2: what was tested
 

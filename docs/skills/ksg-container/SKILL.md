@@ -8,6 +8,7 @@ description: Work with a bare KeysInGate container through the ksg MCP tools —
 > **Two tools, two repositories.** This draft was written for the `ksg` MCP tools of the core repository: the paths
 > `core-v2/…` and the panel commands (`--number`, `attach-to`, `detach`, "export 1–24 pages at once") belong to the core's
 > panel `ksg-remote-panel`. In this repository the capsule is driven by `ksg-capsule`: `export-page N` writes one page.
+> **For `ksg-capsule` use [docs/agent.md](../../agent.md)** — the owner's steps and the rules to paste into the agent.
 
 Work with a `bare` container only through the `ksg` MCP tools
 (`core-v2/scripts/ksg_mcp.py`).
